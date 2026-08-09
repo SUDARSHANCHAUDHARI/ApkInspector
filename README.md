@@ -13,6 +13,13 @@
 
 Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Uses `aapt`/`aapt2` if on PATH; falls back to unzip for size only. Stdlib only.
 
+## Screenshot
+
+<!-- Add a screenshot at docs/screenshot.png, then uncomment:
+<p align="center"><img src="docs/screenshot.png" alt="ApkInspector screenshot" width="640"></p>
+-->
+_Screenshot coming soon._
+
 ## Installation
 
 Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
