@@ -1,5 +1,36 @@
-# ApkInspector
+<h1 align="center">ApkInspector</h1>
 
-Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files)
+<p align="center">Inspects an APK/AAB</p>
 
-Part of SudarshanTechLabs Tools. MIT licensed.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
+  <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple" alt="macOS">
+  <img src="https://img.shields.io/badge/version-1.0-6f42c1" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+</p>
+
+> ⚠️ **v1.0 — written but not yet verified on-device.** Test on your machine before relying on it.
+
+Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Uses `aapt`/`aapt2` if on PATH; falls back to unzip for size only. Stdlib only.
+
+## Usage
+
+```bash
+python3 apk_inspector.py app.apk
+python3 apk_inspector.py old.apk new.apk        # diff
+python3 apk_inspector.py --about
+```
+
+## Requirements
+
+- Python 3 (standard library only — no dependencies)
+
+## About
+
+**ApkInspector** v1.0 — part of the SudarshanTechLabs Tools collection.
+
+Author: Sudarshan Chaudhari · Company: SudarshanTechLabs  
+© 2026 SudarshanTechLabs. All rights reserved.  
+[sunny.sudarshan@gmail.com](mailto:sunny.sudarshan@gmail.com)
+
+Licensed under the [MIT License](LICENSE).
