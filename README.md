@@ -13,6 +13,15 @@
 
 Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Uses `aapt`/`aapt2` if on PATH; falls back to unzip for size only. Stdlib only.
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/ApkInspector.git
+cd ApkInspector
+```
+
 ## Usage
 
 ```bash
@@ -24,6 +33,10 @@ python3 apk_inspector.py --about
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
