@@ -22,12 +22,29 @@ ABOUT = ("\n  ApkInspector v1.0\n  Author:  Sudarshan Chaudhari\n  Company: Suda
          "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
 
 
+def find_aapt() -> str:
+    import os
+    for name in ("aapt2", "aapt"):
+        p = shutil.which(name)
+        if p:
+            return p
+    bases = [Path.home() / "Library/Android/sdk"]
+    if os.environ.get("ANDROID_HOME"):
+        bases.append(Path(os.environ["ANDROID_HOME"]))
+    for base in bases:
+        for name in ("aapt2", "aapt"):
+            hits = sorted(base.glob(f"build-tools/*/{name}"))
+            if hits:
+                return str(hits[-1])  # newest build-tools
+    return ""
+
+
 def aapt_badging(apk: Path) -> str:
-    tool = shutil.which("aapt") or shutil.which("aapt2")
+    tool = find_aapt()
     if not tool:
         return ""
-    sub = ["dump", "badging"] if tool.endswith("aapt") else ["dump", "badging"]
-    return subprocess.run([tool, *sub, str(apk)], capture_output=True, text=True).stdout
+    return subprocess.run([tool, "dump", "badging", str(apk)],
+                          capture_output=True, text=True).stdout
 
 
 def info(apk: Path) -> dict:
