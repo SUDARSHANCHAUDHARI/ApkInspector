@@ -3,8 +3,9 @@
 apk_inspector.py — ApkInspector (SudarshanTechLabs)   [UNVERIFIED — test on your Mac]
 
 Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files)
-a diff of size + permissions between builds. Uses `aapt`/`aapt2` if on PATH; falls back to
-unzip for size only. Stdlib only.
+a diff of size + permissions between builds. Needs `aapt`/`aapt2` (PATH or Android SDK
+build-tools) for package/version/permissions; without it, or for an AAB, only size is shown and
+a permission diff is refused (exit 2). Stdlib only.
 
 Usage:
   python3 apk_inspector.py app.apk
@@ -22,6 +23,11 @@ ABOUT = ("\n  ApkInspector v1.0\n  Author:  Sudarshan Chaudhari\n  Company: Suda
          "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
 
 
+def build_tools_version(tool: Path) -> tuple:
+    # "34.0.0" -> (34, 0, 0), so 10.0.0 sorts after 9.0.0 (string order would not).
+    return tuple(int(n) for n in re.findall(r"\d+", tool.parent.name))
+
+
 def find_aapt() -> str:
     import os
     for name in ("aapt2", "aapt"):
@@ -33,23 +39,27 @@ def find_aapt() -> str:
         bases.append(Path(os.environ["ANDROID_HOME"]))
     for base in bases:
         for name in ("aapt2", "aapt"):
-            hits = sorted(base.glob(f"build-tools/*/{name}"))
+            hits = sorted(base.glob(f"build-tools/*/{name}"), key=build_tools_version)
             if hits:
                 return str(hits[-1])  # newest build-tools
     return ""
 
 
-def aapt_badging(apk: Path) -> str:
+def aapt_badging(apk: Path) -> tuple:
+    """Return (badging output, error message). The error is "" on success."""
     tool = find_aapt()
     if not tool:
-        return ""
-    return subprocess.run([tool, "dump", "badging", str(apk)],
-                          capture_output=True, text=True).stdout
+        return "", "aapt/aapt2 not found (install Android SDK build-tools or add it to PATH)"
+    r = subprocess.run([tool, "dump", "badging", str(apk)], capture_output=True, text=True)
+    if r.returncode != 0 or "package:" not in r.stdout:
+        reason = r.stderr.strip().splitlines()[0] if r.stderr.strip() else "no package line in output"
+        return "", f"{Path(tool).name} dump badging failed: {reason}"
+    return r.stdout, ""
 
 
 def info(apk: Path) -> dict:
     d = {"size": apk.stat().st_size, "package": "?", "version": "?", "perms": set()}
-    b = aapt_badging(apk)
+    b, d["error"] = aapt_badging(apk)
     m = re.search(r"package: name='([^']+)' versionCode='([^']*)' versionName='([^']*)'", b)
     if m:
         d["package"] = m.group(1)
@@ -74,7 +84,10 @@ def main():
     i1 = info(p1)
     print(f"\n  {p1.name}")
     print(f"    size: {human(i1['size'])}  package: {i1['package']}  version: {i1['version']}")
-    print(f"    permissions: {len(i1['perms'])}")
+    if i1["error"]:
+        print(f"    permissions: unknown ({i1['error']})", file=sys.stderr)
+    else:
+        print(f"    permissions: {len(i1['perms'])}")
     if not a.apk2:
         for pm in sorted(i1["perms"]):
             print(f"      {pm}")
@@ -83,6 +96,12 @@ def main():
     p2 = Path(a.apk2); i2 = info(p2)
     print(f"  {p2.name}")
     print(f"    size: {human(i2['size'])}  ({'+' if i2['size']>=i1['size'] else ''}{human(i2['size']-i1['size'])})")
+    errors = [f"{p.name}: {i['error']}" for p, i in ((p1, i1), (p2, i2)) if i["error"]]
+    if errors:
+        print("\n  permissions NOT compared:", file=sys.stderr)
+        for e in errors:
+            print(f"      {e}", file=sys.stderr)
+        sys.exit(2)
     added = i2["perms"] - i1["perms"]
     removed = i1["perms"] - i2["perms"]
     print(f"\n  permissions added ({len(added)}):")
