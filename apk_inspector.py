@@ -2,10 +2,11 @@
 """
 apk_inspector.py — ApkInspector (SudarshanTechLabs)   [UNVERIFIED — test on your Mac]
 
-Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files)
-a diff of size + permissions between builds. Needs `aapt`/`aapt2` (PATH or Android SDK
-build-tools) for package/version/permissions; without it, or for an AAB, only size is shown and
-a permission diff is refused (exit 2). Stdlib only.
+Inspects an APK (or an AAB's size only): file size, applicationId/version, permissions, and
+(with two files) a diff of size + permissions between builds. Needs `aapt`/`aapt2` (PATH or
+Android SDK build-tools) for package/version/permissions; without it, or for an AAB (refused by
+name, aapt cannot read it), only size is shown and a permission diff is refused (exit 2).
+Stdlib only.
 
 Usage:
   python3 apk_inspector.py app.apk
@@ -47,6 +48,8 @@ def find_aapt() -> str:
 
 def aapt_badging(apk: Path) -> tuple:
     """Return (badging output, error message). The error is "" on success."""
+    if apk.suffix.lower() == ".aab":
+        return "", "AAB not supported: aapt cannot read it; use `bundletool dump manifest --bundle` or a built APK"
     tool = find_aapt()
     if not tool:
         return "", "aapt/aapt2 not found (install Android SDK build-tools or add it to PATH)"
