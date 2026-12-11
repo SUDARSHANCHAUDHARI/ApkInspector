@@ -11,7 +11,7 @@
 
 > ⚠️ **v1.0 — written but not yet verified on-device.** Test on your machine before relying on it.
 
-Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Needs `aapt`/`aapt2` (on PATH or in Android SDK `build-tools/`, newest version picked) for package, version and permissions. Without it, or for an AAB (which `aapt dump badging` cannot read), only the size is shown and a permission diff is refused with exit code 2 instead of reporting zero changes. Stdlib only.
+Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Needs `aapt`/`aapt2` (on PATH or in Android SDK `build-tools/`, newest version picked) for package, version and permissions. Without it, or for an AAB (refused by its `.aab` extension, since `aapt dump badging` cannot read it; use `bundletool dump manifest`), only the size is shown and a permission diff is refused with exit code 2 instead of reporting zero changes. Stdlib only.
 
 ## Screenshot
 
