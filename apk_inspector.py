@@ -50,11 +50,21 @@ def aapt_badging(apk: Path) -> tuple:
     tool = find_aapt()
     if not tool:
         return "", "aapt/aapt2 not found (install Android SDK build-tools or add it to PATH)"
-    r = subprocess.run([tool, "dump", "badging", str(apk)], capture_output=True, text=True)
+    # Absolute path: a file named "-x.apk" must not be read by aapt as an option.
+    try:
+        r = subprocess.run([tool, "dump", "badging", str(apk.absolute())], capture_output=True,
+                           text=True, errors="replace", timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "", f"{Path(tool).name} dump badging failed: {e}"
     if r.returncode != 0 or "package:" not in r.stdout:
         reason = r.stderr.strip().splitlines()[0] if r.stderr.strip() else "no package line in output"
-        return "", f"{Path(tool).name} dump badging failed: {reason}"
+        return "", f"{Path(tool).name} dump badging failed: {clean(reason)}"
     return r.stdout, ""
+
+
+def clean(s: str) -> str:
+    # Manifest strings come from the APK author: drop ESC/CR/etc. so they cannot rewrite the terminal.
+    return "".join(c if c.isprintable() else "?" for c in s)
 
 
 def info(apk: Path) -> dict:
@@ -62,13 +72,16 @@ def info(apk: Path) -> dict:
     b, d["error"] = aapt_badging(apk)
     m = re.search(r"package: name='([^']+)' versionCode='([^']*)' versionName='([^']*)'", b)
     if m:
-        d["package"] = m.group(1)
-        d["version"] = f"{m.group(3)} ({m.group(2)})"
-    d["perms"] = set(re.findall(r"uses-permission: name='([^']+)'", b))
+        d["package"] = clean(m.group(1))
+        d["version"] = clean(f"{m.group(3)} ({m.group(2)})")
+    d["perms"] = {clean(p) for p in re.findall(r"uses-permission: name='([^']+)'", b)}
     return d
 
 
-def human(n): return f"{n/1024/1024:.2f} MB" if n >= 1024*1024 else f"{n//1024} KB"
+def human(n):
+    sign = "-" if n < 0 else ""
+    n = abs(n)
+    return f"{sign}{n/1024/1024:.2f} MB" if n >= 1024*1024 else f"{sign}{n//1024} KB"
 
 
 def main():
@@ -93,7 +106,10 @@ def main():
             print(f"      {pm}")
         print()
         return
-    p2 = Path(a.apk2); i2 = info(p2)
+    p2 = Path(a.apk2)
+    if not p2.is_file():
+        print(f"not found: {p2}"); sys.exit(1)
+    i2 = info(p2)
     print(f"  {p2.name}")
     print(f"    size: {human(i2['size'])}  ({'+' if i2['size']>=i1['size'] else ''}{human(i2['size']-i1['size'])})")
     errors = [f"{p.name}: {i['error']}" for p, i in ((p1, i1), (p2, i2)) if i["error"]]
