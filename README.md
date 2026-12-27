@@ -9,8 +9,6 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-> ⚠️ **v1.0 — written but not yet verified on-device.** Test on your machine before relying on it.
-
 Inspects an APK/AAB: file size, applicationId/version, permissions, and (with two files) a diff of size + permissions between builds. Needs `aapt`/`aapt2` (on PATH or in Android SDK `build-tools/`, newest version picked) for package, version and permissions. Without it, or for an AAB (refused by its `.aab` extension, since `aapt dump badging` cannot read it; use `bundletool dump manifest`), only the size is shown and a permission diff is refused with exit code 2 instead of reporting zero changes. Stdlib only.
 
 ## Screenshot
@@ -22,7 +20,7 @@ _Screenshot coming soon._
 
 ## Installation
 
-Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+Clone the repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
 
 ```bash
 git clone https://github.com/SUDARSHANCHAUDHARI/ApkInspector.git
@@ -43,7 +41,7 @@ python3 apk_inspector.py --about
 
 ## Tools catalog
 
-Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
+Part of the [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 

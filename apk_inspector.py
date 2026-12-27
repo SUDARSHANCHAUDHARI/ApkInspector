@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-apk_inspector.py — ApkInspector (SudarshanTechLabs)   [UNVERIFIED — test on your Mac]
+apk_inspector.py — ApkInspector (SudarshanTechLabs)
 
 Inspects an APK (or an AAB's size only): file size, applicationId/version, permissions, and
 (with two files) a diff of size + permissions between builds. Needs `aapt`/`aapt2` (PATH or
@@ -21,7 +21,7 @@ import subprocess
 from pathlib import Path
 
 ABOUT = ("\n  ApkInspector v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
-         "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+         "  © 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n")
 
 
 def build_tools_version(tool: Path) -> tuple:
